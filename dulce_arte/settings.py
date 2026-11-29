@@ -47,7 +47,9 @@ INSTALLED_APPS = [
 
     # terceros
     'rest_framework',
+    'rest_framework_simplejwt',   # autenticacion JWT para la API
     'django_filters',
+    'storages',                   # almacenamiento de archivos en S3
 
     # apps del proyecto
     'usuarios',
@@ -155,11 +157,13 @@ LOGOUT_REDIRECT_URL = 'login'
 # django rest framework
 # -------------------------------------------------------------------
 REST_FRAMEWORK = {
-    # autenticacion por sesion: la api usa el mismo login que las paginas
     'DEFAULT_AUTHENTICATION_CLASSES': [
+        # JWT: clientes externos envian 'Authorization: Bearer <token>'
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        # sesion: el Kanban del navegador reutiliza el login de las paginas
         'rest_framework.authentication.SessionAuthentication',
     ],
-    # por defecto ningun endpoint es accesible sin iniciar sesion
+    # por defecto ningun endpoint es accesible sin autenticarse
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
@@ -167,6 +171,45 @@ REST_FRAMEWORK = {
         'django_filters.rest_framework.DjangoFilterBackend',
     ],
 }
+
+# Vida de los tokens JWT (access corto, refresh largo).
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+}
+
+
+# -------------------------------------------------------------------
+# Hashing de contraseñas
+# Argon2 primero (memory-hard, recomendado); Django mantiene PBKDF2
+# y los demas como respaldo para verificar hashes antiguos.
+# -------------------------------------------------------------------
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.Argon2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
+    'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
+    'django.contrib.auth.hashers.ScryptPasswordHasher',
+]
+
+
+# -------------------------------------------------------------------
+# Amazon S3 para archivos subidos (media) — activar con USAR_S3=True.
+# Las credenciales las resuelve boto3 desde el entorno/rol de AWS
+# (nunca se escriben en el codigo). En AWS Academy vienen con token de sesion.
+# -------------------------------------------------------------------
+if os.getenv('USAR_S3', 'False') == 'True':
+    AWS_STORAGE_BUCKET_NAME = os.getenv('AWS_STORAGE_BUCKET_NAME')
+    AWS_S3_REGION_NAME = os.getenv('AWS_S3_REGION_NAME', 'us-east-1')
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_DEFAULT_ACL = None               # el bucket usa Block Public Access
+    AWS_QUERYSTRING_AUTH = True          # sirve los archivos con URLs prefirmadas
+    AWS_S3_ENCRYPTION = True             # cifrado en reposo (SSE) al subir
+    STORAGES = {
+        'default': {'BACKEND': 'storages.backends.s3.S3Storage'},
+        'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+    }
 
 
 # -------------------------------------------------------------------

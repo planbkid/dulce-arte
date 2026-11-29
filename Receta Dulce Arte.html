@@ -1,0 +1,1396 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Receta Dulce Arte</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* ============================================================
+     RECETA DULCE ARTE — guía paso a paso (Django + DRF + AWS)
+     Concepto visual: cuaderno técnico de pastelería. Serif con
+     carácter para títulos, sans legible para texto, mono para
+     el código. Acento frambuesa + caramelo sobre crema cálida.
+     ============================================================ */
+  :root{
+    --bg:#f7f1e9; --surface:#fffdfa; --surface-2:#f1e7da;
+    --fg:#2c211c; --muted:#75655b; --line:#e4d6c6;
+    --berry:#c0356b; --berry-soft:#f7e2ea;
+    --caramel:#b9772c; --caramel-soft:#f6e8d4;
+    --mint:#2f7d5f;
+    --code-bg:#272019; --code-fg:#f3e9dd; --code-key:#f0a35e;
+    --code-str:#9fcf8a; --code-com:#9a8778; --code-num:#e9a0b6;
+    --ok:#2f7d5f; --warn:#b9772c;
+    --radius:14px; --maxw:50rem;
+    --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+    --f-body:"Mulish",system-ui,-apple-system,Segoe UI,sans-serif;
+    --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#191310; --surface:#221a15; --surface-2:#2b2019;
+    --fg:#f1e7dd; --muted:#b39e8f; --line:#3a2d24;
+    --berry:#ec7aa0; --berry-soft:#3a2029;
+    --caramel:#e0a85c; --caramel-soft:#352619;
+    --mint:#73c49e;
+    --code-bg:#120d0a; --code-fg:#f3e9dd;
+    --ok:#73c49e; --warn:#e0a85c; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#191310; --surface:#221a15; --surface-2:#2b2019;
+    --fg:#f1e7dd; --muted:#b39e8f; --line:#3a2d24;
+    --berry:#ec7aa0; --berry-soft:#3a2029;
+    --caramel:#e0a85c; --caramel-soft:#352619;
+    --mint:#73c49e;
+    --code-bg:#120d0a; --code-fg:#f3e9dd;
+    --ok:#73c49e; --warn:#e0a85c; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--f-body);
+    font-size:16px;line-height:1.65;margin:0;-webkit-text-size-adjust:100%}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+    background:var(--surface);z-index:30}
+
+  /* ---- barra superior ---- */
+  header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+    background:var(--surface);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:12px;
+    padding-block:10px;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    max-width:78rem;margin:0 auto}
+  .logo{font-family:var(--f-display);font-weight:600;font-size:18px;
+    display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .logo b{color:var(--berry)}
+  .bar .spacer{flex:1}
+  .prog-wrap{flex:1;min-width:80px;max-width:260px;height:8px;border-radius:99px;
+    background:var(--surface-2);overflow:hidden}
+  .prog{height:100%;width:0;background:linear-gradient(90deg,var(--caramel),var(--berry));
+    transition:width .3s ease}
+  .prog-num{font-family:var(--f-mono);font-size:12px;color:var(--muted);
+    min-width:3.4em;text-align:right}
+  button.icon{font:inherit;cursor:pointer;background:var(--surface-2);color:var(--fg);
+    border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px;
+    display:inline-flex;align-items:center;gap:6px}
+  button.icon:hover{border-color:var(--berry)}
+  .menu-btn{display:none}
+
+  /* ---- disposición ---- */
+  .wrap{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:28px;
+    max-width:78rem;margin:0 auto;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:26px}
+
+  /* ---- índice lateral ---- */
+  nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 68px);
+    align-self:start;max-height:calc(100vh - 90px);overflow:auto;
+    font-size:14px;padding-right:4px}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:step}
+  nav.toc a{display:flex;gap:9px;align-items:baseline;text-decoration:none;
+    color:var(--muted);padding:5px 8px;border-radius:8px;line-height:1.35}
+  nav.toc a .n{font-family:var(--f-mono);font-size:11px;color:var(--caramel);
+    min-width:1.6em}
+  nav.toc a:hover{background:var(--surface-2);color:var(--fg)}
+  nav.toc a.active{background:var(--berry-soft);color:var(--berry);font-weight:700}
+  nav.toc .grp{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.09em;
+    font-size:10.5px;color:var(--muted);margin:14px 8px 4px;opacity:.8}
+
+  /* ---- contenido ---- */
+  main{min-width:0;max-width:var(--maxw)}
+  .lead{margin-bottom:30px}
+  .kicker{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.12em;
+    font-size:12px;color:var(--berry);font-weight:700}
+  h1{font-family:var(--f-display);font-weight:600;font-size:clamp(30px,6vw,46px);
+    line-height:1.08;margin:.2em 0 .3em;text-wrap:balance}
+  .sub{font-size:18px;color:var(--muted);max-width:40rem}
+
+  section.step{scroll-margin-top:84px;padding:26px 0 8px;border-top:1px solid var(--line)}
+  section.step:first-of-type{border-top:0}
+  .step-head{display:flex;gap:14px;align-items:flex-start}
+  .badge{font-family:var(--f-mono);font-size:13px;font-weight:700;color:#fff;
+    background:var(--berry);border-radius:9px;padding:4px 10px;white-space:nowrap;
+    margin-top:6px}
+  .badge.c{background:var(--caramel)}
+  h2{font-family:var(--f-display);font-weight:600;font-size:clamp(22px,4vw,30px);
+    line-height:1.14;margin:0;text-wrap:balance}
+  h3{font-family:var(--f-display);font-weight:600;font-size:19px;margin:26px 0 6px}
+  p{margin:12px 0}
+  .goal{color:var(--muted);font-size:15px;margin-top:4px}
+  main a{color:var(--berry)}
+  code.inline{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-word}
+  strong{font-weight:800}
+
+  /* ---- llamados ---- */
+  .why,.note,.tip,.danger{border-radius:var(--radius);padding:14px 16px;margin:16px 0;
+    font-size:15px;border:1px solid var(--line);background:var(--surface)}
+  .why{border-left:4px solid var(--caramel);background:var(--caramel-soft)}
+  .note{border-left:4px solid var(--berry);background:var(--berry-soft)}
+  .tip{border-left:4px solid var(--mint)}
+  .danger{border-left:4px solid var(--berry);background:var(--berry-soft)}
+  .why .lbl,.note .lbl,.tip .lbl,.danger .lbl{font-family:var(--f-mono);font-size:11px;
+    text-transform:uppercase;letter-spacing:.09em;font-weight:700;display:block;margin-bottom:3px}
+  .why .lbl{color:var(--caramel)} .note .lbl{color:var(--berry)}
+  .tip .lbl{color:var(--mint)} .danger .lbl{color:var(--berry)}
+  .why p,.note p,.tip p,.danger p{margin:6px 0}
+
+  /* ---- bloques de código ---- */
+  figure.code{margin:16px 0;border-radius:var(--radius);overflow:hidden;
+    border:1px solid var(--line);background:var(--code-bg)}
+  .code-top{display:flex;align-items:center;gap:8px;padding:7px 12px;
+    background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.08)}
+  .code-file{font-family:var(--f-mono);font-size:12px;color:var(--code-com);flex:1;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .code-file b{color:var(--code-key);font-weight:700}
+  .tag-term{color:var(--code-str)}
+  button.copy{font:inherit;font-family:var(--f-mono);font-size:11px;cursor:pointer;
+    background:transparent;color:var(--code-fg);border:1px solid rgba(255,255,255,.2);
+    border-radius:6px;padding:3px 9px}
+  button.copy:hover{border-color:var(--code-key);color:var(--code-key)}
+  button.copy.ok{color:var(--code-str);border-color:var(--code-str)}
+  figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);
+    font-size:13px;line-height:1.6;color:var(--code-fg)}
+  figure.code pre code{font-family:inherit;white-space:pre}
+  .cm{color:var(--code-com);font-style:italic}  /* comentario */
+  .kw{color:var(--code-key)}                      /* palabra clave */
+  .st{color:var(--code-str)}                      /* texto/string */
+  .nu{color:var(--code-num)}                      /* número/símbolo */
+
+  /* ---- árbol de archivos ---- */
+  .tree{font-family:var(--f-mono);font-size:13px;line-height:1.75;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;overflow-x:auto}
+  .tree .d{color:var(--berry);font-weight:700}
+  .tree .c{color:var(--muted)}
+
+  /* ---- marcar hecho ---- */
+  .done-row{display:flex;align-items:center;gap:10px;margin:22px 0 2px;
+    padding:11px 14px;border:1px dashed var(--line);border-radius:var(--radius);
+    background:var(--surface);font-size:14px;cursor:pointer;user-select:none}
+  .done-row input{width:18px;height:18px;accent-color:var(--berry);cursor:pointer}
+  .done-row.checked{border-style:solid;border-color:var(--mint);color:var(--mint)}
+  .done-row .t{color:var(--muted)} .done-row.checked .t{color:var(--mint);font-weight:700}
+
+  ul.plain{padding-left:1.2em;margin:12px 0}
+  ul.plain li{margin:6px 0}
+  table.map{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  table.map th,table.map td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);
+    vertical-align:top}
+  table.map th{background:var(--surface-2);font-family:var(--f-mono);font-size:12px;
+    text-transform:uppercase;letter-spacing:.05em}
+  table.map tr:last-child td{border-bottom:0}
+  table.map code{font-family:var(--f-mono);font-size:.86em;color:var(--berry)}
+
+  footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 10px;
+    color:var(--muted);font-size:14px}
+
+  /* ---- responsivo ---- */
+  @media (max-width:860px){
+    .wrap{grid-template-columns:1fr;gap:0}
+    nav.toc{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 56px) 0 auto 0;
+      max-height:72vh;background:var(--surface);border-bottom:1px solid var(--line);
+      margin:0;padding:12px max(16px,env(safe-area-inset-left,0px)) 16px;z-index:19;
+      box-shadow:0 12px 24px rgba(0,0,0,.18)}
+    nav.toc[hidden]{display:none}
+    .menu-btn{display:inline-flex}
+    .prog-wrap{max-width:120px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  html{scroll-behavior:smooth}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Mulish:wght@400;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+
+<header>
+  <div class="bar">
+    <button class="icon menu-btn" id="menuBtn" aria-label="Índice">☰ Índice</button>
+    <span class="logo">🍰 <span>Receta <b>Dulce Arte</b></span></span>
+    <span class="spacer"></span>
+    <div class="prog-wrap" title="Progreso"><div class="prog" id="prog"></div></div>
+    <span class="prog-num" id="progNum">0 %</span>
+    <button class="icon" id="themeBtn" aria-label="Tema">🌗</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" id="toc" aria-label="Índice de pasos">
+    <ol id="tocList"></ol>
+  </nav>
+
+  <main id="main">
+    <div class="lead">
+      <span class="kicker">Proyecto backend · de cero a desplegado</span>
+      <h1>Cómo construir “Dulce Arte” paso a paso</h1>
+      <p class="sub">Una receta completa para crear un sistema web con <b>Django</b>, <b>Django REST Framework</b> y <b>PostgreSQL</b>, y dejarlo público en <b>AWS</b>. Escrita para alguien que parte sin saber nada: cada paso explica <em>qué</em> escribir, <em>dónde</em> y <em>por qué</em>.</p>
+    </div>
+
+    <!-- ============ 0. GLOSARIO ============ -->
+    <section class="step" id="s0" data-title="Palabras que vas a oír" data-grp="Antes de cocinar">
+      <div class="step-head"><span class="badge c">0</span><div>
+        <h2>Primero, las palabras raras</h2>
+        <p class="goal">Antes de tocar el teclado, 10 términos que se repiten en toda la receta. No los memorices; vuelve aquí cuando aparezcan.</p>
+      </div></div>
+      <table class="map">
+        <tr><th>Palabra</th><th>Qué significa (en simple)</th></tr>
+        <tr><td><b>Backend</b></td><td>La “cocina” del sistema: lo que el usuario no ve. Guarda datos, aplica reglas y responde. El “frontend” es la vitrina que sí se ve.</td></tr>
+        <tr><td><b>Django</b></td><td>Un <em>framework</em> (caja de herramientas) de Python para construir el backend sin empezar de cero. Nos da base de datos, panel de administración y seguridad ya hechos.</td></tr>
+        <tr><td><b>DRF</b></td><td>Django REST Framework. Un añadido a Django para crear una <b>API</b>.</td></tr>
+        <tr><td><b>API</b></td><td>Una “ventanilla” por la que el sitio pide y envía datos sin recargar la página. El tablero Kanban la usa para mover pedidos.</td></tr>
+        <tr><td><b>PostgreSQL</b></td><td>La base de datos: el “refrigerador” ordenado donde se guardan insumos, pedidos y despachos de forma permanente.</td></tr>
+        <tr><td><b>Modelo (ORM)</b></td><td>Una clase de Python que describe una tabla de la base de datos. Escribes Python y Django crea las tablas por ti. Eso es el <em>ORM</em>.</td></tr>
+        <tr><td><b>Migración</b></td><td>El “acta de cambios” de la base de datos. Cuando creas o cambias un modelo, una migración actualiza las tablas reales.</td></tr>
+        <tr><td><b>Vista</b></td><td>Una función que decide qué mostrar cuando alguien entra a una dirección (URL).</td></tr>
+        <tr><td><b>Template</b></td><td>Una página HTML con huecos que Django rellena con datos.</td></tr>
+        <tr><td><b>venv</b></td><td>Entorno virtual: una “caja” aislada donde instalas los paquetes de ESTE proyecto sin ensuciar tu computador.</td></tr>
+      </table>
+      <div class="note"><span class="lbl">El caso</span>
+        <p>“Dulce Arte” es una pastelería con un problema: no coordina bien los <b>pedidos personalizados</b>, el <b>inventario</b> de insumos y los <b>tiempos de cocina</b>. Vamos a resolverlo con 4 funciones: registrar pedidos, un <b>tablero Kanban</b> de cocina, <b>descuento automático de insumos</b> y <b>despacho con firma digital</b>.</p>
+      </div>
+      <div class="done-row" data-done="s0"><input type="checkbox"><span>Entendí las palabras <span class="t">· marcar como leído</span></span></div>
+    </section>
+
+    <!-- ============ 1. HERRAMIENTAS ============ -->
+    <section class="step" id="s1" data-title="Instalar las herramientas" data-grp="Antes de cocinar">
+      <div class="step-head"><span class="badge c">1</span><div>
+        <h2>Instalar las herramientas</h2>
+        <p class="goal">Necesitas 2 cosas en tu computador: <b>Python</b> (el lenguaje) y <b>Git</b> (para guardar el código). Todo lo demás se instala después, dentro del proyecto.</p>
+      </div></div>
+      <p>Abre una <b>terminal</b> (en Linux/Mac: “Terminal”; en Windows: “PowerShell”) y revisa si ya los tienes:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal</span> — comprobar versiones</span><button class="copy">copiar</button></div>
+<pre><code><span class="cm"># deben responder un número de versión; si dice "command not found", falta instalar</span>
+python3 --version
+git --version
+pip3 --version</code></pre></figure>
+      <p>En <b>Fedora</b> (o Linux con <code class="inline">dnf</code>) se instalan así:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal</span> — instalar en Fedora</span><button class="copy">copiar</button></div>
+<pre><code>sudo dnf install -y python3 python3-pip git</code></pre></figure>
+      <div class="why"><span class="lbl">¿Por qué Python 3.12 o superior?</span>
+        <p>Vamos a usar <b>Django 6.1</b>, que exige Python <b>3.12 o más nuevo</b>. Si tu <code class="inline">python3 --version</code> dice 3.9, 3.10 u 3.11, instala una versión más nueva antes de seguir (en Fedora 44 ya viene una reciente).</p>
+      </div>
+      <div class="done-row" data-done="s1"><input type="checkbox"><span>Python y Git instalados <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 2. ENTORNO ============ -->
+    <section class="step" id="s2" data-title="Carpeta, entorno y paquetes" data-grp="Armar la base">
+      <div class="step-head"><span class="badge">2</span><div>
+        <h2>Crear la carpeta y el entorno aislado</h2>
+        <p class="goal">Creamos la carpeta del proyecto, dentro una “caja” aislada (venv) y ahí instalamos Django y sus acompañantes.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal</span> — crear y entrar a la carpeta</span><button class="copy">copiar</button></div>
+<pre><code><span class="cm"># 1) carpeta del proyecto y entrar en ella</span>
+mkdir dulce-arte &amp;&amp; cd dulce-arte
+
+<span class="cm"># 2) crear el entorno virtual (se llama "env")</span>
+python3 -m venv env
+
+<span class="cm"># 3) activarlo: a partir de aquí "python" y "pip" son los de la caja</span>
+source env/bin/activate
+<span class="cm"># en Windows seria:  env\Scripts\activate</span></code></pre></figure>
+      <div class="why"><span class="lbl">¿Por qué un entorno virtual?</span>
+        <p>Cada proyecto necesita versiones distintas de los paquetes. El <code class="inline">venv</code> guarda los de ESTE proyecto en su propia caja, para que no choquen con otros ni con tu sistema. Cuando ves <code class="inline">(env)</code> al inicio de la línea, la caja está activa.</p>
+      </div>
+      <p>Con la caja activa, instalamos todo lo que usa el proyecto:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal</span> — instalar los paquetes</span><button class="copy">copiar</button></div>
+<pre><code>pip install django djangorestframework django-filter \
+            "psycopg[binary]" python-dotenv pillow gunicorn</code></pre></figure>
+      <table class="map">
+        <tr><th>Paquete</th><th>Para qué sirve</th></tr>
+        <tr><td><code>django</code></td><td>El framework principal.</td></tr>
+        <tr><td><code>djangorestframework</code></td><td>Crear la API (el Kanban la usa).</td></tr>
+        <tr><td><code>django-filter</code></td><td>Filtrar resultados de la API (ej. pedidos por estado).</td></tr>
+        <tr><td><code>psycopg[binary]</code></td><td>El “cable” que conecta Django con PostgreSQL.</td></tr>
+        <tr><td><code>python-dotenv</code></td><td>Leer contraseñas y claves desde un archivo <code>.env</code> secreto.</td></tr>
+        <tr><td><code>pillow</code></td><td>Manejar imágenes (diseño del pedido y firma).</td></tr>
+        <tr><td><code>gunicorn</code></td><td>El “motor” que corre Django en el servidor de producción.</td></tr>
+      </table>
+      <p>Por último, dejamos escrita la lista exacta de paquetes en un archivo. Así cualquiera (incluido el servidor de AWS) instala lo mismo con un comando.</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>requirements.txt</b> <span class="cm">— lista de ingredientes</span></span><button class="copy">copiar</button></div>
+<pre><code>Django==6.1.1
+djangorestframework==3.18.1
+django-filter==26.1
+psycopg[binary]==3.3.6
+python-dotenv==1.2.4
+pillow==13.0.0
+gunicorn==26.2.0</code></pre></figure>
+      <div class="tip"><span class="lbl">Atajo</span><p>Si prefieres, crea ese archivo automático con <code class="inline">pip freeze &gt; requirements.txt</code> después de instalar. Para instalar desde la lista: <code class="inline">pip install -r requirements.txt</code>.</p></div>
+      <div class="done-row" data-done="s2"><input type="checkbox"><span>Entorno creado y paquetes instalados <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 3. PROYECTO Y APPS ============ -->
+    <section class="step" id="s3" data-title="Crear el proyecto y las apps" data-grp="Armar la base">
+      <div class="step-head"><span class="badge">3</span><div>
+        <h2>Crear el proyecto Django y sus 4 “apps”</h2>
+        <p class="goal">Django separa el trabajo en <b>apps</b> (módulos). Cada app es un capítulo del sistema. Creamos el proyecto base y 4 apps.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal</span> — crear proyecto y apps</span><button class="copy">copiar</button></div>
+<pre><code><span class="cm"># crea el proyecto "dulce_arte" en la carpeta actual (ojo al punto final)</span>
+django-admin startproject dulce_arte .
+
+<span class="cm"># crea las 4 apps (los capítulos del sistema)</span>
+python manage.py startapp usuarios
+python manage.py startapp inventario
+python manage.py startapp pedidos
+python manage.py startapp despacho</code></pre></figure>
+      <table class="map">
+        <tr><th>App</th><th>De qué se encarga</th></tr>
+        <tr><td><code>usuarios</code></td><td>Roles y permisos: quién puede hacer qué (Cajero, Cocina, Despacho).</td></tr>
+        <tr><td><code>inventario</code></td><td>Insumos de bodega, productos y la receta de cada producto (BOM).</td></tr>
+        <tr><td><code>pedidos</code></td><td>Los pedidos, el tablero Kanban y la lógica que descuenta insumos.</td></tr>
+        <tr><td><code>despacho</code></td><td>La entrega del pedido con firma digital.</td></tr>
+      </table>
+      <div class="why"><span class="lbl">¿Qué es <code style="color:inherit">manage.py</code>?</span>
+        <p>Es el “control remoto” del proyecto. Casi todo se hace con <code class="inline">python manage.py &lt;algo&gt;</code>: crear apps, actualizar la base de datos, crear usuarios, levantar el servidor de prueba. Ya lo usaremos mucho.</p>
+      </div>
+      <p>Después de esto tu carpeta se ve así (lo esencial):</p>
+      <div class="tree"><span class="d">dulce-arte/</span>
+├── manage.py            <span class="c"># el control remoto</span>
+├── <span class="d">dulce_arte/</span>        <span class="c"># configuración del proyecto</span>
+│   ├── settings.py      <span class="c"># ajustes (paso 4)</span>
+│   └── urls.py          <span class="c"># direcciones (paso 5)</span>
+├── <span class="d">usuarios/</span>
+├── <span class="d">inventario/</span>
+├── <span class="d">pedidos/</span>
+└── <span class="d">despacho/</span></div>
+      <div class="done-row" data-done="s3"><input type="checkbox"><span>Proyecto y 4 apps creados <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 4. SETTINGS ============ -->
+    <section class="step" id="s4" data-title="Configurar settings.py" data-grp="Armar la base">
+      <div class="step-head"><span class="badge">4</span><div>
+        <h2>Ajustar la configuración (<code style="font-size:.7em">settings.py</code>)</h2>
+        <p class="goal">Es el “tablero de control” del proyecto. Vamos a editar <code class="inline">dulce_arte/settings.py</code> por partes. No lo borres entero: solo cambia/agrega estos bloques.</p>
+      </div></div>
+
+      <h3>4.1 · Leer secretos desde un archivo <code style="font-size:.7em">.env</code></h3>
+      <p>Arriba del archivo, cargamos las variables secretas (contraseñas, claves) desde un archivo aparte que <b>nunca</b> se sube a internet.</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>dulce_arte/settings.py</b> <span class="cm">— al inicio</span></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">import</span> os
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+<span class="cm"># carga las variables del archivo .env si existe</span>
+load_dotenv(BASE_DIR / <span class="st">'.env'</span>)
+
+SECRET_KEY = os.getenv(<span class="st">'SECRET_KEY'</span>, <span class="st">'django-insecure-dev-key-cambiar'</span>)
+DEBUG = os.getenv(<span class="st">'DEBUG'</span>, <span class="st">'True'</span>) == <span class="st">'True'</span>
+
+<span class="cm"># hosts permitidos, separados por comas en el .env</span>
+ALLOWED_HOSTS = [h.strip() <span class="kw">for</span> h <span class="kw">in</span> os.getenv(<span class="st">'ALLOWED_HOSTS'</span>, <span class="st">'127.0.0.1,localhost'</span>).split(<span class="st">','</span>) <span class="kw">if</span> h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() <span class="kw">for</span> o <span class="kw">in</span> os.getenv(<span class="st">'CSRF_TRUSTED_ORIGINS'</span>, <span class="st">''</span>).split(<span class="st">','</span>) <span class="kw">if</span> o.strip()]</code></pre></figure>
+      <div class="why"><span class="lbl">¿Por qué separar secretos?</span>
+        <p><b>DEBUG</b> muestra errores detallados: útil en tu PC, peligroso en internet. <b>SECRET_KEY</b> es la llave que firma las sesiones. Si estas cosas quedaran escritas en el código y lo subes a GitHub, cualquiera las vería. Por eso viven en <code class="inline">.env</code> (secreto) y el código solo las “lee”.</p>
+      </div>
+
+      <h3>4.2 · Registrar las apps</h3>
+      <p>Busca <code class="inline">INSTALLED_APPS</code> y agrega DRF, el filtro y tus 4 apps al final:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>dulce_arte/settings.py</b> <span class="cm">— INSTALLED_APPS</span></span><button class="copy">copiar</button></div>
+<pre><code>INSTALLED_APPS = [
+    <span class="st">'django.contrib.admin'</span>,
+    <span class="st">'django.contrib.auth'</span>,
+    <span class="st">'django.contrib.contenttypes'</span>,
+    <span class="st">'django.contrib.sessions'</span>,
+    <span class="st">'django.contrib.messages'</span>,
+    <span class="st">'django.contrib.staticfiles'</span>,
+    <span class="cm"># paquetes externos</span>
+    <span class="st">'rest_framework'</span>,
+    <span class="st">'django_filters'</span>,
+    <span class="cm"># nuestras apps</span>
+    <span class="st">'usuarios'</span>,
+    <span class="st">'inventario'</span>,
+    <span class="st">'pedidos'</span>,
+    <span class="st">'despacho'</span>,
+]</code></pre></figure>
+
+      <h3>4.3 · La base de datos</h3>
+      <p>Reemplaza el bloque <code class="inline">DATABASES</code>. Este truco usa <b>PostgreSQL</b> si hay datos en el <code class="inline">.env</code>, y si no, usa <b>SQLite</b> (un archivo simple) para poder probar sin instalar nada.</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>dulce_arte/settings.py</b> <span class="cm">— DATABASES</span></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">if</span> os.getenv(<span class="st">'DB_NAME'</span>):
+    DATABASES = {<span class="st">'default'</span>: {
+        <span class="st">'ENGINE'</span>: <span class="st">'django.db.backends.postgresql'</span>,
+        <span class="st">'NAME'</span>: os.getenv(<span class="st">'DB_NAME'</span>),
+        <span class="st">'USER'</span>: os.getenv(<span class="st">'DB_USER'</span>),
+        <span class="st">'PASSWORD'</span>: os.getenv(<span class="st">'DB_PASSWORD'</span>),
+        <span class="st">'HOST'</span>: os.getenv(<span class="st">'DB_HOST'</span>, <span class="st">'localhost'</span>),
+        <span class="st">'PORT'</span>: os.getenv(<span class="st">'DB_PORT'</span>, <span class="st">'5432'</span>),
+    }}
+<span class="kw">else</span>:
+    DATABASES = {<span class="st">'default'</span>: {
+        <span class="st">'ENGINE'</span>: <span class="st">'django.db.backends.sqlite3'</span>,
+        <span class="st">'NAME'</span>: BASE_DIR / <span class="st">'db.sqlite3'</span>,
+    }}</code></pre></figure>
+
+      <h3>4.4 · Idioma, sesiones, API y seguridad</h3>
+      <p>Más abajo, deja el idioma chileno, define a dónde va el login y configura la API y las cabeceras de seguridad:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>dulce_arte/settings.py</b> <span class="cm">— resto</span></span><button class="copy">copiar</button></div>
+<pre><code>LANGUAGE_CODE = <span class="st">'es-cl'</span>
+TIME_ZONE = <span class="st">'America/Santiago'</span>
+USE_TZ = <span class="kw">True</span>
+
+<span class="cm"># archivos estaticos (css del admin) y subidas (imagenes)</span>
+STATIC_URL = <span class="st">'static/'</span>
+STATIC_ROOT = BASE_DIR / <span class="st">'staticfiles'</span>
+MEDIA_URL = <span class="st">'/media/'</span>
+MEDIA_ROOT = BASE_DIR / <span class="st">'media'</span>
+
+<span class="cm"># a donde manda el login/logout</span>
+LOGIN_URL = <span class="st">'login'</span>
+LOGIN_REDIRECT_URL = <span class="st">'kanban'</span>
+LOGOUT_REDIRECT_URL = <span class="st">'login'</span>
+
+<span class="cm"># API: usa el mismo login del sitio y nada es accesible sin sesion</span>
+REST_FRAMEWORK = {
+    <span class="st">'DEFAULT_AUTHENTICATION_CLASSES'</span>: [<span class="st">'rest_framework.authentication.SessionAuthentication'</span>],
+    <span class="st">'DEFAULT_PERMISSION_CLASSES'</span>: [<span class="st">'rest_framework.permissions.IsAuthenticated'</span>],
+    <span class="st">'DEFAULT_FILTER_BACKENDS'</span>: [<span class="st">'django_filters.rest_framework.DjangoFilterBackend'</span>],
+}
+
+<span class="cm"># cabeceras de seguridad (sirven siempre)</span>
+SECURE_CONTENT_TYPE_NOSNIFF = <span class="kw">True</span>
+X_FRAME_OPTIONS = <span class="st">'DENY'</span>          <span class="cm"># bloquea clickjacking</span>
+SECURE_REFERRER_POLICY = <span class="st">'same-origin'</span></code></pre></figure>
+      <div class="note"><span class="lbl">La idea clave de la API</span>
+        <p><code class="inline">IsAuthenticated</code> significa: <b>si no iniciaste sesión, la API no te responde</b>. Esa única línea protege todos los datos. Es parte del criterio de seguridad de la rúbrica.</p>
+      </div>
+      <div class="done-row" data-done="s4"><input type="checkbox"><span>settings.py configurado <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 5. URLS + ENV ============ -->
+    <section class="step" id="s5" data-title="Direcciones y archivo .env" data-grp="Armar la base">
+      <div class="step-head"><span class="badge">5</span><div>
+        <h2>Las direcciones (<code style="font-size:.7em">urls.py</code>) y el archivo secreto</h2>
+        <p class="goal">El <code class="inline">urls.py</code> es el “directorio”: conecta cada dirección web con la parte del sistema que responde. Y creamos el <code class="inline">.env</code> con los secretos.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>dulce_arte/urls.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.contrib <span class="kw">import</span> admin
+<span class="kw">from</span> django.urls <span class="kw">import</span> path, include
+<span class="kw">from</span> django.conf <span class="kw">import</span> settings
+<span class="kw">from</span> django.conf.urls.static <span class="kw">import</span> static
+<span class="kw">from</span> django.contrib.auth <span class="kw">import</span> views <span class="kw">as</span> auth_views
+
+urlpatterns = [
+    path(<span class="st">'admin/'</span>, admin.site.urls),                <span class="cm"># panel de administracion</span>
+    <span class="cm"># login y logout (ya vienen hechos en django)</span>
+    path(<span class="st">'accounts/login/'</span>,  auth_views.LoginView.as_view(template_name=<span class="st">'login.html'</span>), name=<span class="st">'login'</span>),
+    path(<span class="st">'accounts/logout/'</span>, auth_views.LogoutView.as_view(), name=<span class="st">'logout'</span>),
+    <span class="cm"># paginas de cada app</span>
+    path(<span class="st">''</span>,            include(<span class="st">'pedidos.urls'</span>)),
+    path(<span class="st">'inventario/'</span>, include(<span class="st">'inventario.urls'</span>)),
+    path(<span class="st">'despacho/'</span>,   include(<span class="st">'despacho.urls'</span>)),
+    <span class="cm"># la API del kanban</span>
+    path(<span class="st">'api/'</span>, include(<span class="st">'pedidos.api_urls'</span>)),
+]
+
+<span class="cm"># en desarrollo, servir las imagenes subidas</span>
+<span class="kw">if</span> settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)</code></pre></figure>
+      <p>Ahora crea el archivo <code class="inline">.env</code> en la raíz del proyecto (al lado de <code class="inline">manage.py</code>):</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>.env</b> <span class="cm">— secreto, NO se sube a GitHub</span></span><button class="copy">copiar</button></div>
+<pre><code>SECRET_KEY=una-clave-larga-y-aleatoria
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+<span class="cm"># si dejas DB_NAME vacio, usa SQLite automaticamente</span>
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
+DB_HOST=localhost
+DB_PORT=5432</code></pre></figure>
+      <p>Y un <code class="inline">.gitignore</code> para que Git <b>ignore</b> lo que no debe subirse:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>.gitignore</b></span><button class="copy">copiar</button></div>
+<pre><code>env/
+__pycache__/
+*.sqlite3
+db.sqlite3
+staticfiles/
+media/
+.env</code></pre></figure>
+      <div class="danger"><span class="lbl">Regla de oro</span>
+        <p>El <code class="inline">.env</code> con contraseñas <b>jamás</b> se sube a internet. Por eso está en <code class="inline">.gitignore</code>. En el repositorio solo subes un <code class="inline">.env.example</code> con los nombres de las variables pero sin los valores reales.</p>
+      </div>
+      <div class="done-row" data-done="s5"><input type="checkbox"><span>urls.py, .env y .gitignore listos <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 6. MODELOS INVENTARIO ============ -->
+    <section class="step" id="s6" data-title="Modelos de inventario (BOM)" data-grp="Los datos (modelos)">
+      <div class="step-head"><span class="badge">6</span><div>
+        <h2>Los datos de inventario y la “receta” (BOM)</h2>
+        <p class="goal">Un <b>modelo</b> es una clase de Python que se convierte en una tabla de la base de datos. Cada atributo es una columna. Edita <code class="inline">inventario/models.py</code>.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>inventario/models.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.db <span class="kw">import</span> models
+
+
+<span class="kw">class</span> <span class="nu">Insumo</span>(models.Model):
+    <span class="cm"># materia prima de bodega (harina, azucar, crema...)</span>
+    UNIDADES = [(<span class="st">'g'</span>,<span class="st">'Gramos'</span>), (<span class="st">'kg'</span>,<span class="st">'Kilos'</span>), (<span class="st">'ml'</span>,<span class="st">'Mililitros'</span>), (<span class="st">'un'</span>,<span class="st">'Unidades'</span>)]
+    nombre = models.CharField(max_length=<span class="nu">120</span>, unique=<span class="kw">True</span>)
+    unidad = models.CharField(max_length=<span class="nu">2</span>, choices=UNIDADES, default=<span class="st">'un'</span>)
+    stock = models.DecimalField(max_digits=<span class="nu">10</span>, decimal_places=<span class="nu">2</span>, default=<span class="nu">0</span>)
+    stock_minimo = models.DecimalField(max_digits=<span class="nu">10</span>, decimal_places=<span class="nu">2</span>, default=<span class="nu">0</span>)
+    costo_unitario = models.DecimalField(max_digits=<span class="nu">10</span>, decimal_places=<span class="nu">2</span>, default=<span class="nu">0</span>)
+
+    <span class="kw">def</span> <span class="nu">__str__</span>(self):
+        <span class="kw">return</span> <span class="st">f"{self.nombre} ({self.stock} {self.unidad})"</span>
+
+    @property
+    <span class="kw">def</span> <span class="nu">bajo_stock</span>(self):
+        <span class="cm"># true si el stock llego al minimo o menos (para alertas)</span>
+        <span class="kw">return</span> self.stock &lt;= self.stock_minimo
+
+
+<span class="kw">class</span> <span class="nu">Producto</span>(models.Model):
+    <span class="cm"># lo que se vende (torta, postre...)</span>
+    nombre = models.CharField(max_length=<span class="nu">120</span>)
+    descripcion = models.TextField(blank=<span class="kw">True</span>)
+    precio_base = models.DecimalField(max_digits=<span class="nu">10</span>, decimal_places=<span class="nu">2</span>, default=<span class="nu">0</span>)
+    activo = models.BooleanField(default=<span class="kw">True</span>)
+
+    <span class="kw">def</span> <span class="nu">__str__</span>(self):
+        <span class="kw">return</span> self.nombre
+
+
+<span class="kw">class</span> <span class="nu">ProductoInsumo</span>(models.Model):
+    <span class="cm"># la RECETA (BOM): que insumos y cuanto consume un producto</span>
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name=<span class="st">'receta'</span>)
+    insumo = models.ForeignKey(Insumo, on_delete=models.PROTECT)
+    cantidad = models.DecimalField(max_digits=<span class="nu">10</span>, decimal_places=<span class="nu">2</span>)
+
+    <span class="kw">class</span> <span class="nu">Meta</span>:
+        unique_together = (<span class="st">'producto'</span>, <span class="st">'insumo'</span>)  <span class="cm"># un insumo no se repite en la receta</span></code></pre></figure>
+      <div class="why"><span class="lbl">¿Qué es la BOM y el <code style="color:inherit">ForeignKey</code>?</span>
+        <p><b>BOM</b> (Bill of Materials / Lista de Materiales) es la receta: dice que una “Torta” lleva 500 g de harina, 6 huevos, etc. La guardamos en <code class="inline">ProductoInsumo</code>: cada fila une un <b>producto</b> con un <b>insumo</b> y una <b>cantidad</b>.</p>
+        <p>Un <code class="inline">ForeignKey</code> es una <b>relación</b>: “esta fila apunta a aquel producto”. <code class="inline">on_delete=PROTECT</code> en el insumo impide borrar un insumo que alguna receta usa (protege los datos); <code class="inline">CASCADE</code> en producto borra su receta si borras el producto.</p>
+      </div>
+      <div class="done-row" data-done="s6"><input type="checkbox"><span>Modelos de inventario escritos <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 7. MODELOS PEDIDOS + LOGICA ============ -->
+    <section class="step" id="s7" data-title="Pedidos + descuento automático" data-grp="Los datos (modelos)">
+      <div class="step-head"><span class="badge">7</span><div>
+        <h2>El pedido y la magia: descontar insumos solo</h2>
+        <p class="goal">Aquí está la regla de negocio más importante: cuando un pedido entra a cocina, el sistema <b>resta del inventario</b> todos los insumos de su receta. Edita <code class="inline">pedidos/models.py</code>.</p>
+      </div></div>
+      <h3>7.1 · Los campos del pedido</h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/models.py</b> <span class="cm">— parte 1</span></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> collections <span class="kw">import</span> defaultdict
+<span class="kw">from</span> decimal <span class="kw">import</span> Decimal
+<span class="kw">from</span> django.conf <span class="kw">import</span> settings
+<span class="kw">from</span> django.db <span class="kw">import</span> models, transaction
+<span class="kw">from</span> inventario.models <span class="kw">import</span> Insumo, Producto
+
+
+<span class="kw">class</span> <span class="nu">StockInsuficiente</span>(Exception):
+    <span class="cm"># error propio: no alcanza el insumo</span>
+    <span class="kw">pass</span>
+
+
+<span class="kw">class</span> <span class="nu">Pedido</span>(models.Model):
+    <span class="cm"># los 5 estados del tablero kanban de cocina</span>
+    RECIBIDO, PREPARACION, HORNEADO = <span class="st">'RECIBIDO'</span>, <span class="st">'PREPARACION'</span>, <span class="st">'HORNEADO'</span>
+    CALIDAD, LISTO = <span class="st">'CALIDAD'</span>, <span class="st">'LISTO'</span>
+    ESTADOS = [(RECIBIDO,<span class="st">'Recibido'</span>), (PREPARACION,<span class="st">'En Preparación'</span>),
+               (HORNEADO,<span class="st">'Horneado/Decorado'</span>), (CALIDAD,<span class="st">'Control de Calidad'</span>), (LISTO,<span class="st">'Listo'</span>)]
+
+    cliente_nombre = models.CharField(max_length=<span class="nu">120</span>)
+    cliente_telefono = models.CharField(max_length=<span class="nu">30</span>, blank=<span class="kw">True</span>)
+    descripcion_diseno = models.TextField(<span class="st">'Diseño'</span>, blank=<span class="kw">True</span>)
+    imagen_referencia = models.ImageField(upload_to=<span class="st">'disenos/'</span>, blank=<span class="kw">True</span>, null=<span class="kw">True</span>)
+    fecha_entrega = models.DateTimeField()
+    estado = models.CharField(max_length=<span class="nu">20</span>, choices=ESTADOS, default=RECIBIDO)
+    total = models.DecimalField(max_digits=<span class="nu">12</span>, decimal_places=<span class="nu">2</span>, default=<span class="nu">0</span>)
+    insumos_descontados = models.BooleanField(default=<span class="kw">False</span>)  <span class="cm"># para no restar dos veces</span>
+    creado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=<span class="kw">True</span>, blank=<span class="kw">True</span>)
+
+    <span class="kw">def</span> <span class="nu">__str__</span>(self):
+        <span class="kw">return</span> <span class="st">f"Pedido #{self.id} - {self.cliente_nombre}"</span></code></pre></figure>
+
+      <h3>7.2 · La función que descuenta el inventario</h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/models.py</b> <span class="cm">— dentro de class Pedido</span></span><button class="copy">copiar</button></div>
+<pre><code>    <span class="kw">def</span> <span class="nu">descontar_insumos</span>(self):
+        <span class="cm"># resta el inventario segun la receta (bom). se hace UNA sola vez.</span>
+        <span class="kw">if</span> self.insumos_descontados:
+            <span class="kw">return</span>
+
+        <span class="cm"># 1) sumar cuanto se necesita de cada insumo</span>
+        requerimientos = defaultdict(Decimal)
+        <span class="kw">for</span> det <span class="kw">in</span> self.detalles.select_related(<span class="st">'producto'</span>):
+            <span class="kw">for</span> item <span class="kw">in</span> det.producto.receta.all():
+                requerimientos[item.insumo_id] += item.cantidad * det.cantidad
+
+        <span class="kw">with</span> transaction.atomic():
+            <span class="cm"># 2) revisar que haya stock de TODOS antes de tocar nada</span>
+            <span class="kw">for</span> insumo_id, cant <span class="kw">in</span> requerimientos.items():
+                insumo = Insumo.objects.select_for_update().get(pk=insumo_id)
+                <span class="kw">if</span> insumo.stock &lt; cant:
+                    <span class="kw">raise</span> StockInsuficiente(<span class="st">f"Falta '{insumo.nombre}'"</span>)
+            <span class="cm"># 3) ahora si, descontar</span>
+            <span class="kw">for</span> insumo_id, cant <span class="kw">in</span> requerimientos.items():
+                insumo = Insumo.objects.select_for_update().get(pk=insumo_id)
+                insumo.stock -= cant
+                insumo.save(update_fields=[<span class="st">'stock'</span>])
+            self.insumos_descontados = <span class="kw">True</span>
+            self.save(update_fields=[<span class="st">'insumos_descontados'</span>])
+
+
+<span class="kw">class</span> <span class="nu">DetallePedido</span>(models.Model):
+    <span class="cm"># una linea del pedido: un producto y su cantidad</span>
+    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name=<span class="st">'detalles'</span>)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
+    cantidad = models.PositiveIntegerField(default=<span class="nu">1</span>)
+
+    <span class="kw">def</span> <span class="nu">subtotal</span>(self):
+        <span class="kw">return</span> self.producto.precio_base * self.cantidad</code></pre></figure>
+      <div class="why"><span class="lbl">¿Por qué tanto cuidado aquí?</span>
+        <p>Tres ideas importantes: <b>(1)</b> <code class="inline">insumos_descontados</code> evita restar dos veces si mueven el pedido ida y vuelta. <b>(2)</b> <code class="inline">transaction.atomic()</code> hace que todo ocurra “o todo, o nada”: si falta un insumo a mitad de camino, <b>no</b> queda el inventario a medio restar. <b>(3)</b> Primero revisa que alcance TODO y recién después descuenta. Así nunca dejas stock negativo.</p>
+      </div>
+      <div class="done-row" data-done="s7"><input type="checkbox"><span>Modelos de pedidos y lógica BOM escritos <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 8. MODELO DESPACHO ============ -->
+    <section class="step" id="s8" data-title="Despacho con firma" data-grp="Los datos (modelos)">
+      <div class="step-head"><span class="badge">8</span><div>
+        <h2>El despacho con firma digital</h2>
+        <p class="goal">El último paso del pedido: la entrega, confirmada con una imagen de firma o comprobante. Edita <code class="inline">despacho/models.py</code>.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>despacho/models.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.conf <span class="kw">import</span> settings
+<span class="kw">from</span> django.db <span class="kw">import</span> models
+<span class="kw">from</span> pedidos.models <span class="kw">import</span> Pedido
+
+
+<span class="kw">class</span> <span class="nu">Despacho</span>(models.Model):
+    PENDIENTE, EN_RUTA, ENTREGADO = <span class="st">'PENDIENTE'</span>, <span class="st">'EN_RUTA'</span>, <span class="st">'ENTREGADO'</span>
+    ESTADOS = [(PENDIENTE,<span class="st">'Pendiente'</span>), (EN_RUTA,<span class="st">'En ruta'</span>), (ENTREGADO,<span class="st">'Entregado'</span>)]
+
+    <span class="cm"># OneToOne: cada pedido tiene a lo mas UN despacho</span>
+    pedido = models.OneToOneField(Pedido, on_delete=models.CASCADE, related_name=<span class="st">'despacho'</span>)
+    repartidor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=<span class="kw">True</span>, blank=<span class="kw">True</span>)
+    direccion = models.CharField(max_length=<span class="nu">255</span>)
+    estado = models.CharField(max_length=<span class="nu">20</span>, choices=ESTADOS, default=PENDIENTE)
+    firma = models.ImageField(<span class="st">'Firma / comprobante'</span>, upload_to=<span class="st">'firmas/'</span>, blank=<span class="kw">True</span>, null=<span class="kw">True</span>)
+    fecha_entrega_real = models.DateTimeField(blank=<span class="kw">True</span>, null=<span class="kw">True</span>)
+
+    <span class="kw">def</span> <span class="nu">__str__</span>(self):
+        <span class="kw">return</span> <span class="st">f"Despacho Pedido #{self.pedido_id}"</span></code></pre></figure>
+      <div class="note"><span class="lbl">ImageField = subir imágenes</span><p>Para que <code class="inline">ImageField</code> funcione se necesita el paquete <code class="inline">pillow</code> (ya lo instalaste). Las imágenes se guardan en la carpeta <code class="inline">media/</code>.</p></div>
+      <div class="done-row" data-done="s8"><input type="checkbox"><span>Modelo de despacho escrito <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 9. MIGRACIONES ============ -->
+    <section class="step" id="s9" data-title="Crear las tablas (migrar)" data-grp="Los datos (modelos)">
+      <div class="step-head"><span class="badge">9</span><div>
+        <h2>Convertir los modelos en tablas reales</h2>
+        <p class="goal">Escribiste clases de Python. Ahora Django crea las tablas de verdad en la base de datos con dos comandos.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal</span> — migrar</span><button class="copy">copiar</button></div>
+<pre><code><span class="cm"># 1) escribe el "acta de cambios" leyendo tus modelos</span>
+python manage.py makemigrations
+
+<span class="cm"># 2) aplica esos cambios a la base de datos (crea las tablas)</span>
+python manage.py migrate</code></pre></figure>
+      <div class="why"><span class="lbl">¿Por qué dos pasos?</span>
+        <p><code class="inline">makemigrations</code> <b>planifica</b> el cambio (crea un archivo que describe “crear tabla Insumo con estas columnas”). <code class="inline">migrate</code> lo <b>ejecuta</b>. Separarlos te deja revisar antes de tocar la base de datos, y guarda un historial de todos los cambios. Cada vez que modifiques un modelo, repites estos dos comandos.</p>
+      </div>
+      <div class="done-row" data-done="s9"><input type="checkbox"><span>Tablas creadas <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 10. ADMIN ============ -->
+    <section class="step" id="s10" data-title="Panel de administración" data-grp="Administración y seguridad">
+      <div class="step-head"><span class="badge">10</span><div>
+        <h2>Personalizar el panel de administración</h2>
+        <p class="goal">Django regala un panel completo para gestionar los datos. Solo hay que decirle qué modelos mostrar y cómo. Esto es el criterio 2 de la rúbrica.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>inventario/admin.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.contrib <span class="kw">import</span> admin
+<span class="kw">from</span> .models <span class="kw">import</span> Insumo, Producto, ProductoInsumo
+
+
+@admin.register(Insumo)
+<span class="kw">class</span> <span class="nu">InsumoAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="st">'nombre'</span>, <span class="st">'unidad'</span>, <span class="st">'stock'</span>, <span class="st">'stock_minimo'</span>, <span class="st">'bajo_stock'</span>)
+    list_filter = (<span class="st">'unidad'</span>,)         <span class="cm"># filtro lateral</span>
+    search_fields = (<span class="st">'nombre'</span>,)       <span class="cm"># barra de busqueda</span>
+    list_editable = (<span class="st">'stock'</span>, <span class="st">'stock_minimo'</span>)  <span class="cm"># editar desde la lista</span>
+
+    @admin.display(boolean=<span class="kw">True</span>, description=<span class="st">'¿Bajo stock?'</span>)
+    <span class="kw">def</span> <span class="nu">bajo_stock</span>(self, obj):
+        <span class="kw">return</span> obj.bajo_stock       <span class="cm"># muestra un ✓/✗</span>
+
+
+<span class="kw">class</span> <span class="nu">ProductoInsumoInline</span>(admin.TabularInline):
+    <span class="cm"># editar la receta (bom) DENTRO de la ficha del producto</span>
+    model = ProductoInsumo
+    extra = <span class="nu">1</span>
+
+
+@admin.register(Producto)
+<span class="kw">class</span> <span class="nu">ProductoAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="st">'nombre'</span>, <span class="st">'precio_base'</span>, <span class="st">'activo'</span>)
+    inlines = [ProductoInsumoInline]</code></pre></figure>
+      <p>El de <b>pedidos</b> muestra los detalles dentro del pedido y recalcula el total al guardar:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/admin.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.contrib <span class="kw">import</span> admin
+<span class="kw">from</span> .models <span class="kw">import</span> Pedido, DetallePedido
+
+
+<span class="kw">class</span> <span class="nu">DetallePedidoInline</span>(admin.TabularInline):
+    model = DetallePedido
+    extra = <span class="nu">1</span>
+
+
+@admin.register(Pedido)
+<span class="kw">class</span> <span class="nu">PedidoAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="st">'id'</span>, <span class="st">'cliente_nombre'</span>, <span class="st">'estado'</span>, <span class="st">'fecha_entrega'</span>, <span class="st">'total'</span>)
+    list_filter = (<span class="st">'estado'</span>,)
+    search_fields = (<span class="st">'cliente_nombre'</span>,)
+    inlines = [DetallePedidoInline]</code></pre></figure>
+      <div class="tip"><span class="lbl">También despacho</span><p>Crea un <code class="inline">despacho/admin.py</code> igual de simple: registra <code class="inline">Despacho</code> con <code class="inline">list_display</code> y <code class="inline">list_filter = ('estado',)</code>. El patrón es siempre el mismo.</p></div>
+      <div class="done-row" data-done="s10"><input type="checkbox"><span>Admin personalizado en las 3 apps <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 11. ROLES Y SEGURIDAD ============ -->
+    <section class="step" id="s11" data-title="Roles y validaciones" data-grp="Administración y seguridad">
+      <div class="step-head"><span class="badge">11</span><div>
+        <h2>Quién puede hacer qué (roles)</h2>
+        <p class="goal">Cajero, Cocina y Despacho tienen permisos distintos. Usamos los “grupos” de Django y un pequeño candado reutilizable. Edita <code class="inline">usuarios/roles.py</code>.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>usuarios/roles.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> functools <span class="kw">import</span> wraps
+<span class="kw">from</span> django.contrib.auth.decorators <span class="kw">import</span> login_required
+<span class="kw">from</span> django.core.exceptions <span class="kw">import</span> PermissionDenied
+
+
+<span class="kw">def</span> <span class="nu">tiene_rol</span>(user, *roles):
+    <span class="cm"># true si es superusuario o pertenece a alguno de los roles</span>
+    <span class="kw">if</span> <span class="kw">not</span> user.is_authenticated:
+        <span class="kw">return</span> <span class="kw">False</span>
+    <span class="kw">if</span> user.is_superuser:
+        <span class="kw">return</span> <span class="kw">True</span>
+    <span class="kw">return</span> user.groups.filter(name__in=roles).exists()
+
+
+<span class="kw">def</span> <span class="nu">rol_requerido</span>(*roles):
+    <span class="cm"># candado para poner encima de una vista</span>
+    <span class="kw">def</span> <span class="nu">decorator</span>(view):
+        @wraps(view)
+        @login_required
+        <span class="kw">def</span> <span class="nu">_wrapped</span>(request, *args, **kwargs):
+            <span class="kw">if</span> <span class="kw">not</span> tiene_rol(request.user, *roles):
+                <span class="kw">raise</span> PermissionDenied     <span class="cm"># sin el rol -&gt; error 403</span>
+            <span class="kw">return</span> view(request, *args, **kwargs)
+        <span class="kw">return</span> _wrapped
+    <span class="kw">return</span> decorator</code></pre></figure>
+      <div class="why"><span class="lbl">¿Cómo se usa este candado?</span>
+        <p>Arriba de una vista escribes <code class="inline">@rol_requerido('Cajero')</code> y listo: solo cajeros (o el superusuario) pueden entrar. Los demás reciben un “acceso denegado”. Los grupos Cajero/Cocina/Despacho se crean solos con los datos de ejemplo (paso 16) y se asignan a cada usuario desde el panel de administración.</p>
+      </div>
+      <p>Y una validación para que nadie suba imágenes gigantes. Edita <code class="inline">usuarios/validators.py</code>:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>usuarios/validators.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.core.exceptions <span class="kw">import</span> ValidationError
+
+MAX_IMAGEN_MB = <span class="nu">5</span>
+
+<span class="kw">def</span> <span class="nu">validar_imagen</span>(archivo):
+    <span class="cm"># rechaza imagenes de mas de 5 mb</span>
+    <span class="kw">if</span> archivo <span class="kw">and</span> archivo.size &gt; MAX_IMAGEN_MB * <span class="nu">1024</span> * <span class="nu">1024</span>:
+        <span class="kw">raise</span> ValidationError(<span class="st">f'La imagen no puede superar {MAX_IMAGEN_MB} MB.'</span>)
+    <span class="kw">return</span> archivo</code></pre></figure>
+      <div class="done-row" data-done="s11"><input type="checkbox"><span>Roles y validaciones listos <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 12. FORMULARIOS ============ -->
+    <section class="step" id="s12" data-title="Formularios" data-grp="Las pantallas">
+      <div class="step-head"><span class="badge">12</span><div>
+        <h2>Los formularios para capturar datos</h2>
+        <p class="goal">Un <b>formulario</b> toma lo que escribe el usuario, lo valida y lo convierte en un pedido. Edita <code class="inline">pedidos/forms.py</code>.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/forms.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django <span class="kw">import</span> forms
+<span class="kw">from</span> django.forms <span class="kw">import</span> inlineformset_factory
+<span class="kw">from</span> usuarios.validators <span class="kw">import</span> validar_imagen
+<span class="kw">from</span> .models <span class="kw">import</span> Pedido, DetallePedido
+
+
+<span class="kw">class</span> <span class="nu">PedidoForm</span>(forms.ModelForm):
+    <span class="kw">class</span> <span class="nu">Meta</span>:
+        model = Pedido
+        fields = [<span class="st">'cliente_nombre'</span>, <span class="st">'cliente_telefono'</span>, <span class="st">'descripcion_diseno'</span>,
+                  <span class="st">'imagen_referencia'</span>, <span class="st">'fecha_entrega'</span>]
+        widgets = {<span class="st">'fecha_entrega'</span>: forms.DateTimeInput(attrs={<span class="st">'type'</span>: <span class="st">'datetime-local'</span>})}
+
+    <span class="kw">def</span> <span class="nu">clean_imagen_referencia</span>(self):
+        <span class="cm"># revisa el tamaño de la imagen subida</span>
+        <span class="kw">return</span> validar_imagen(self.cleaned_data.get(<span class="st">'imagen_referencia'</span>))
+
+
+<span class="cm"># permite escribir varias lineas de producto en el MISMO formulario del pedido</span>
+DetallePedidoFormSet = inlineformset_factory(
+    Pedido, DetallePedido, fields=[<span class="st">'producto'</span>, <span class="st">'cantidad'</span>], extra=<span class="nu">3</span>, can_delete=<span class="kw">True</span>)</code></pre></figure>
+      <div class="why"><span class="lbl">¿Qué es un “formset”?</span>
+        <p>Un pedido tiene <b>varias</b> líneas (2 tortas + 1 docena de cupcakes...). Un <code class="inline">inlineformset_factory</code> es un formulario que repite esas líneas: con <code class="inline">extra=3</code> aparecen 3 filas vacías para llenar. Así se registra el pedido y sus productos de una sola vez.</p>
+      </div>
+      <div class="done-row" data-done="s12"><input type="checkbox"><span>Formularios listos <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 13. VISTAS Y URLS ============ -->
+    <section class="step" id="s13" data-title="Vistas y rutas" data-grp="Las pantallas">
+      <div class="step-head"><span class="badge">13</span><div>
+        <h2>Las vistas (qué pasa en cada página)</h2>
+        <p class="goal">Una <b>vista</b> recibe la visita, prepara los datos y entrega una página. Edita <code class="inline">pedidos/views.py</code>.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/views.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.contrib.auth.decorators <span class="kw">import</span> login_required
+<span class="kw">from</span> django.shortcuts <span class="kw">import</span> render, redirect
+<span class="kw">from</span> usuarios.roles <span class="kw">import</span> rol_requerido
+<span class="kw">from</span> .forms <span class="kw">import</span> PedidoForm, DetallePedidoFormSet
+<span class="kw">from</span> .models <span class="kw">import</span> Pedido
+
+
+@login_required
+<span class="kw">def</span> <span class="nu">kanban</span>(request):
+    <span class="cm"># arma una columna por cada estado, con sus pedidos</span>
+    columnas = [{<span class="st">'clave'</span>: v, <span class="st">'titulo'</span>: e, <span class="st">'pedidos'</span>: Pedido.objects.filter(estado=v)}
+                <span class="kw">for</span> v, e <span class="kw">in</span> Pedido.ESTADOS]
+    <span class="kw">return</span> render(request, <span class="st">'pedidos/kanban.html'</span>, {<span class="st">'columnas'</span>: columnas, <span class="st">'estados'</span>: Pedido.ESTADOS})
+
+
+@rol_requerido(<span class="st">'Cajero'</span>)        <span class="cm"># solo el cajero registra pedidos</span>
+<span class="kw">def</span> <span class="nu">nuevo_pedido</span>(request):
+    <span class="kw">if</span> request.method == <span class="st">'POST'</span>:
+        form = PedidoForm(request.POST, request.FILES)
+        formset = DetallePedidoFormSet(request.POST)
+        <span class="kw">if</span> form.is_valid() <span class="kw">and</span> formset.is_valid():
+            pedido = form.save(commit=<span class="kw">False</span>)
+            pedido.creado_por = request.user
+            pedido.save()
+            formset.instance = pedido
+            formset.save()
+            <span class="kw">return</span> redirect(<span class="st">'kanban'</span>)
+    <span class="kw">else</span>:
+        form, formset = PedidoForm(), DetallePedidoFormSet()
+    <span class="kw">return</span> render(request, <span class="st">'pedidos/nuevo.html'</span>, {<span class="st">'form'</span>: form, <span class="st">'formset'</span>: formset})</code></pre></figure>
+      <p>Y sus direcciones. Edita <code class="inline">pedidos/urls.py</code>:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/urls.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.urls <span class="kw">import</span> path
+<span class="kw">from</span> . <span class="kw">import</span> views
+
+urlpatterns = [
+    path(<span class="st">''</span>, views.kanban, name=<span class="st">'kanban'</span>),
+    path(<span class="st">'pedidos/nuevo/'</span>, views.nuevo_pedido, name=<span class="st">'nuevo_pedido'</span>),
+]</code></pre></figure>
+      <p>La vista de <b>despacho</b> que sube la firma y marca entregado (en <code class="inline">despacho/views.py</code>):</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>despacho/views.py</b> <span class="cm">— confirmar entrega</span></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> django.shortcuts <span class="kw">import</span> render, redirect, get_object_or_404
+<span class="kw">from</span> django.utils <span class="kw">import</span> timezone
+<span class="kw">from</span> usuarios.roles <span class="kw">import</span> rol_requerido
+<span class="kw">from</span> .forms <span class="kw">import</span> ConfirmarEntregaForm
+<span class="kw">from</span> .models <span class="kw">import</span> Despacho
+
+
+@rol_requerido(<span class="st">'Despacho'</span>)
+<span class="kw">def</span> <span class="nu">confirmar_entrega</span>(request, pk):
+    desp = get_object_or_404(Despacho, pk=pk)
+    <span class="kw">if</span> request.method == <span class="st">'POST'</span>:
+        form = ConfirmarEntregaForm(request.POST, request.FILES, instance=desp)
+        <span class="kw">if</span> form.is_valid():
+            desp = form.save(commit=<span class="kw">False</span>)
+            desp.estado = Despacho.ENTREGADO
+            desp.fecha_entrega_real = timezone.now()
+            desp.save()
+            <span class="kw">return</span> redirect(<span class="st">'lista_despachos'</span>)
+    <span class="kw">else</span>:
+        form = ConfirmarEntregaForm(instance=desp)
+    <span class="kw">return</span> render(request, <span class="st">'despacho/confirmar.html'</span>, {<span class="st">'form'</span>: form, <span class="st">'desp'</span>: desp})</code></pre></figure>
+      <p>Su ruta usa un “comodín” para el número del despacho (en <code class="inline">despacho/urls.py</code>):</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>despacho/urls.py</b></span><button class="copy">copiar</button></div>
+<pre><code>urlpatterns = [
+    path(<span class="st">''</span>, views.lista_despachos, name=<span class="st">'lista_despachos'</span>),
+    path(<span class="st">'&lt;int:pk&gt;/confirmar/'</span>, views.confirmar_entrega, name=<span class="st">'confirmar_entrega'</span>),
+]</code></pre></figure>
+      <div class="note"><span class="lbl">El comodín <code style="color:inherit">&lt;int:pk&gt;</code></span>
+        <p>Significa “aquí va un número que es el id del despacho”. Si entras a <code class="inline">/despacho/7/confirmar/</code>, Django le pasa <code class="inline">pk=7</code> a la vista. Así una sola vista sirve para confirmar cualquier despacho.</p>
+      </div>
+      <div class="done-row" data-done="s13"><input type="checkbox"><span>Vistas y rutas listas <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 14. API DRF ============ -->
+    <section class="step" id="s14" data-title="La API del Kanban (DRF)" data-grp="Las pantallas">
+      <div class="step-head"><span class="badge">14</span><div>
+        <h2>La API que mueve el tablero sin recargar</h2>
+        <p class="goal">Cuando arrastras un pedido en el Kanban, el navegador le avisa a la API y esta cambia el estado (y descuenta insumos si entra a preparación). Tres archivos pequeños en la app <code class="inline">pedidos</code>.</p>
+      </div></div>
+      <h3>14.1 · El “traductor” (serializer)</h3>
+      <p>Convierte un Pedido de Python a un formato que viaja por internet (JSON). Edita <code class="inline">pedidos/serializers.py</code>:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/serializers.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> rest_framework <span class="kw">import</span> serializers
+<span class="kw">from</span> .models <span class="kw">import</span> Pedido
+
+
+<span class="kw">class</span> <span class="nu">PedidoSerializer</span>(serializers.ModelSerializer):
+    estado_display = serializers.CharField(source=<span class="st">'get_estado_display'</span>, read_only=<span class="kw">True</span>)
+
+    <span class="kw">class</span> <span class="nu">Meta</span>:
+        model = Pedido
+        fields = [<span class="st">'id'</span>, <span class="st">'cliente_nombre'</span>, <span class="st">'fecha_entrega'</span>, <span class="st">'estado'</span>,
+                  <span class="st">'estado_display'</span>, <span class="st">'total'</span>, <span class="st">'insumos_descontados'</span>]</code></pre></figure>
+
+      <h3>14.2 · El cerebro de la API (viewset)</h3>
+      <p>Edita <code class="inline">pedidos/api.py</code>. Aquí vive la acción <code class="inline">mover_estado</code>:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/api.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> rest_framework <span class="kw">import</span> viewsets
+<span class="kw">from</span> rest_framework.decorators <span class="kw">import</span> action
+<span class="kw">from</span> rest_framework.response <span class="kw">import</span> Response
+<span class="kw">from</span> usuarios.roles <span class="kw">import</span> tiene_rol
+<span class="kw">from</span> .models <span class="kw">import</span> Pedido, StockInsuficiente
+<span class="kw">from</span> .serializers <span class="kw">import</span> PedidoSerializer
+
+
+<span class="kw">class</span> <span class="nu">PedidoViewSet</span>(viewsets.ModelViewSet):
+    queryset = Pedido.objects.all()
+    serializer_class = PedidoSerializer
+    filterset_fields = [<span class="st">'estado'</span>]        <span class="cm"># permite /api/pedidos/?estado=LISTO</span>
+
+    @action(detail=<span class="kw">True</span>, methods=[<span class="st">'post'</span>])
+    <span class="kw">def</span> <span class="nu">mover_estado</span>(self, request, pk=<span class="kw">None</span>):
+        <span class="cm"># solo cocina mueve el tablero</span>
+        <span class="kw">if</span> <span class="kw">not</span> tiene_rol(request.user, <span class="st">'Cocina'</span>):
+            <span class="kw">return</span> Response({<span class="st">'error'</span>: <span class="st">'Necesitas el rol Cocina.'</span>}, status=<span class="nu">403</span>)
+
+        pedido = self.get_object()
+        nuevo = request.data.get(<span class="st">'estado'</span>)
+        <span class="kw">if</span> nuevo <span class="kw">not</span> <span class="kw">in</span> dict(Pedido.ESTADOS):
+            <span class="kw">return</span> Response({<span class="st">'error'</span>: <span class="st">'Estado inválido.'</span>}, status=<span class="nu">400</span>)
+
+        <span class="cm"># al entrar a preparacion -&gt; descuenta insumos (una vez)</span>
+        <span class="kw">if</span> nuevo == Pedido.PREPARACION <span class="kw">and</span> <span class="kw">not</span> pedido.insumos_descontados:
+            <span class="kw">try</span>:
+                pedido.descontar_insumos()
+            <span class="kw">except</span> StockInsuficiente <span class="kw">as</span> e:
+                <span class="kw">return</span> Response({<span class="st">'error'</span>: str(e)}, status=<span class="nu">400</span>)
+
+        pedido.estado = nuevo
+        pedido.save(update_fields=[<span class="st">'estado'</span>])
+        <span class="kw">return</span> Response({<span class="st">'ok'</span>: <span class="kw">True</span>, <span class="st">'estado'</span>: pedido.estado})</code></pre></figure>
+
+      <h3>14.3 · Conectar la API a una dirección</h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/api_urls.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> rest_framework.routers <span class="kw">import</span> DefaultRouter
+<span class="kw">from</span> .api <span class="kw">import</span> PedidoViewSet
+
+router = DefaultRouter()
+router.register(<span class="st">'pedidos'</span>, PedidoViewSet, basename=<span class="st">'pedido'</span>)
+urlpatterns = router.urls   <span class="cm"># crea /api/pedidos/ y /api/pedidos/5/mover_estado/</span></code></pre></figure>
+      <div class="why"><span class="lbl">Aquí se juntan todas las piezas</span>
+        <p>Fíjate cómo esta función usa TODO lo anterior: el candado de <b>roles</b> (solo Cocina), la <b>lógica BOM</b> del modelo (<code class="inline">descontar_insumos</code>) y el <b>error propio</b> (<code class="inline">StockInsuficiente</code>). Si falta un insumo, responde “error” y <b>no</b> mueve el pedido. Esa es la regla de negocio completa.</p>
+      </div>
+      <div class="done-row" data-done="s14"><input type="checkbox"><span>API del Kanban lista <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 15. TEMPLATES ============ -->
+    <section class="step" id="s15" data-title="Las páginas (templates)" data-grp="Las pantallas">
+      <div class="step-head"><span class="badge">15</span><div>
+        <h2>El frontend: las páginas que se ven</h2>
+        <p class="goal">Los <b>templates</b> son HTML con huecos <code class="inline">{{ }}</code> que Django rellena. Van en la carpeta <code class="inline">templates/</code>. Primero una plantilla base que las demás reutilizan.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>templates/base.html</b> <span class="cm">— esqueleto común</span></span><button class="copy">copiar</button></div>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Dulce Arte&lt;/title&gt;
+  &lt;style&gt; <span class="cm">/* aqui van los estilos del sitio */</span> &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;span&gt;🍰 Dulce Arte&lt;/span&gt;
+    {% if user.is_authenticated %}
+    &lt;nav&gt;
+      &lt;a href="{% url 'kanban' %}"&gt;Kanban&lt;/a&gt;
+      &lt;a href="{% url 'nuevo_pedido' %}"&gt;Nuevo pedido&lt;/a&gt;
+      &lt;a href="{% url 'lista_despachos' %}"&gt;Despacho&lt;/a&gt;
+      &lt;a href="/admin/"&gt;Admin&lt;/a&gt;
+      &lt;a href="{% url 'logout' %}"&gt;Salir ({{ user.username }})&lt;/a&gt;
+    &lt;/nav&gt;
+    {% endif %}
+  &lt;/header&gt;
+  &lt;main&gt;
+    {% for m in messages %}&lt;div class="msg"&gt;{{ m }}&lt;/div&gt;{% endfor %}
+    {% block contenido %}{% endblock %}  <span class="cm">&lt;!-- cada pagina rellena esto --&gt;</span>
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></figure>
+      <p>Y el corazón del frontend: el tablero Kanban. La parte clave es el JavaScript que llama a la API del paso 14:</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>templates/pedidos/kanban.html</b> <span class="cm">— el script</span></span><button class="copy">copiar</button></div>
+<pre><code>&lt;script&gt;
+<span class="cm">// lee una cookie por su nombre (necesitamos el token csrf)</span>
+function getCookie(name){
+  const v = document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');
+  return v ? v.pop() : '';
+}
+<span class="cm">// llama a la api para cambiar el estado del pedido</span>
+async function mover(id, estado){
+  const resp = await fetch(`/api/pedidos/${id}/mover_estado/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCookie('csrftoken')   <span class="cm">// seguridad obligatoria</span>
+    },
+    body: JSON.stringify({ estado })
+  });
+  const data = await resp.json();
+  if (!resp.ok) { alert(data.error); }        <span class="cm">// ej: falta stock o sin permiso</span>
+  location.reload();
+}
+&lt;/script&gt;</code></pre></figure>
+      <div class="note"><span class="lbl">¿Qué es el token CSRF?</span>
+        <p>Es un código de seguridad que Django exige en cada envío para confirmar que la petición viene de tu propio sitio y no de un atacante. El JavaScript lo lee de una cookie y lo manda en la cabecera <code class="inline">X-CSRFToken</code>. Sin él, Django rechaza el cambio.</p>
+      </div>
+      <div class="tip"><span class="lbl">Las demás páginas</span><p>Crea igual <code class="inline">login.html</code>, <code class="inline">pedidos/nuevo.html</code>, <code class="inline">despacho/lista.html</code> y <code class="inline">despacho/confirmar.html</code>. Todas empiezan con <code class="inline">{% extends 'base.html' %}</code> y rellenan el bloque <code class="inline">contenido</code>. Reutilizan el encabezado y los estilos de la base.</p></div>
+      <div class="done-row" data-done="s15"><input type="checkbox"><span>Templates creados <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 16. SEED ============ -->
+    <section class="step" id="s16" data-title="Datos de ejemplo" data-grp="Poner en marcha">
+      <div class="step-head"><span class="badge">16</span><div>
+        <h2>Un comando que carga datos de ejemplo</h2>
+        <p class="goal">Para no llenar todo a mano, creamos nuestro propio comando <code class="inline">seed_demo</code> que crea los roles, unos insumos y un producto con su receta.</p>
+      </div></div>
+      <p>Primero crea estas carpetas y archivos vacíos dentro de la app <code class="inline">pedidos</code> (son obligatorios para que Django reconozca el comando):</p>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal</span> — crear la estructura del comando</span><button class="copy">copiar</button></div>
+<pre><code>mkdir -p pedidos/management/commands
+touch pedidos/management/__init__.py
+touch pedidos/management/commands/__init__.py</code></pre></figure>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>pedidos/management/commands/seed_demo.py</b></span><button class="copy">copiar</button></div>
+<pre><code><span class="kw">from</span> decimal <span class="kw">import</span> Decimal
+<span class="kw">from</span> django.contrib.auth.models <span class="kw">import</span> Group
+<span class="kw">from</span> django.core.management.base <span class="kw">import</span> BaseCommand
+<span class="kw">from</span> inventario.models <span class="kw">import</span> Insumo, Producto, ProductoInsumo
+
+
+<span class="kw">class</span> <span class="nu">Command</span>(BaseCommand):
+    help = <span class="st">'Carga datos de ejemplo'</span>
+
+    <span class="kw">def</span> <span class="nu">handle</span>(self, *args, **options):
+        <span class="cm"># 1) los 3 roles (grupos)</span>
+        <span class="kw">for</span> rol <span class="kw">in</span> [<span class="st">'Cajero'</span>, <span class="st">'Cocina'</span>, <span class="st">'Despacho'</span>]:
+            Group.objects.get_or_create(name=rol)
+
+        <span class="cm"># 2) un insumo</span>
+        harina, _ = Insumo.objects.get_or_create(
+            nombre=<span class="st">'Harina'</span>, defaults=dict(unidad=<span class="st">'g'</span>, stock=<span class="nu">20000</span>, stock_minimo=<span class="nu">2000</span>))
+
+        <span class="cm"># 3) un producto y su receta (bom): la torta lleva 500 g de harina</span>
+        torta, _ = Producto.objects.get_or_create(
+            nombre=<span class="st">'Torta de Chocolate'</span>, defaults=dict(precio_base=Decimal(<span class="st">'18000'</span>)))
+        ProductoInsumo.objects.get_or_create(
+            producto=torta, insumo=harina, defaults=dict(cantidad=Decimal(<span class="st">'500'</span>)))
+
+        self.stdout.write(self.style.SUCCESS(<span class="st">'Datos de ejemplo cargados'</span>))</code></pre></figure>
+      <div class="why"><span class="lbl">¿Por qué <code style="color:inherit">get_or_create</code>?</span>
+        <p>“Créalo si no existe; si ya existe, úsalo”. Así puedes correr <code class="inline">seed_demo</code> muchas veces sin crear duplicados. En el proyecto real este comando carga más insumos, productos y pedidos de ejemplo, pero la idea es exactamente esta.</p>
+      </div>
+      <div class="done-row" data-done="s16"><input type="checkbox"><span>Comando de datos de ejemplo listo <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 17. CORRER LOCAL ============ -->
+    <section class="step" id="s17" data-title="Arrancar en tu PC" data-grp="Poner en marcha">
+      <div class="step-head"><span class="badge">17</span><div>
+        <h2>Encenderlo por primera vez</h2>
+        <p class="goal">Crea tu usuario jefe (superusuario), carga los datos y levanta el servidor de prueba.</p>
+      </div></div>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal</span> — primera puesta en marcha</span><button class="copy">copiar</button></div>
+<pre><code><span class="cm"># 1) crea el usuario administrador (te pide usuario y clave)</span>
+python manage.py createsuperuser
+
+<span class="cm"># 2) carga los datos de ejemplo (roles, insumos, producto)</span>
+python manage.py seed_demo
+
+<span class="cm"># 3) levanta el servidor de prueba</span>
+python manage.py runserver</code></pre></figure>
+      <p>Abre tu navegador en:</p>
+      <ul class="plain">
+        <li><b>El sitio:</b> <code class="inline">http://127.0.0.1:8000/</code> → te pide iniciar sesión y entras al Kanban.</li>
+        <li><b>El panel admin:</b> <code class="inline">http://127.0.0.1:8000/admin/</code> → gestionas insumos, productos, pedidos, despachos.</li>
+      </ul>
+      <div class="note"><span class="lbl">Asignar roles a los usuarios</span>
+        <p>Entra al admin → <b>Usuarios</b> → elige un usuario → en “Grupos” agrégale <b>Cajero</b>, <b>Cocina</b> o <b>Despacho</b>. Eso define qué puede hacer. El superusuario puede hacer todo sin grupo.</p>
+      </div>
+      <div class="tip"><span class="lbl">Probar el flujo completo</span><p>Como Cajero crea un pedido con la torta → como Cocina muévelo a “En Preparación” y revisa que la harina <b>bajó de 20000 a 19500</b> en el admin → sigue hasta “Listo” → como Despacho sube una firma. ¡Ese es el sistema funcionando!</p></div>
+      <div class="done-row" data-done="s17"><input type="checkbox"><span>Funciona en mi PC <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 18. DESPLIEGUE ============ -->
+    <section class="step" id="s18" data-title="Subir a GitHub y a AWS" data-grp="Publicar">
+      <div class="step-head"><span class="badge">18</span><div>
+        <h2>Dejarlo público en internet (AWS EC2)</h2>
+        <p class="goal">Dos etapas: guardar el código en <b>GitHub</b> y luego copiarlo a un servidor <b>EC2</b> de AWS donde quede funcionando 24/7. Comandos para <b>Amazon Linux 2023</b> (usuario <code class="inline">ec2-user</code>).</p>
+      </div></div>
+
+      <h3>18.1 · Subir el código a GitHub</h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal (tu PC)</span> — publicar en GitHub</span><button class="copy">copiar</button></div>
+<pre><code>git init
+git add .
+git commit -m "Proyecto Dulce Arte"
+<span class="cm"># crea el repo publico y lo sube (requiere gh instalado y con sesion)</span>
+gh repo create dulce-arte --public --source=. --push</code></pre></figure>
+      <div class="danger"><span class="lbl">Revisa antes de subir</span><p>Confirma que <code class="inline">.env</code> y <code class="inline">db.sqlite3</code> están en <code class="inline">.gitignore</code>. <b>Nunca</b> subas contraseñas a un repo público.</p></div>
+
+      <h3>18.2 · Lanzar la instancia EC2</h3>
+      <p>En la consola de AWS Academy: <b>Start Lab</b> → <b>EC2</b> → <b>Launch instance</b>. Elige Amazon Linux 2023, tipo <code class="inline">t2.micro</code>, llave <code class="inline">vockey</code>, y en el Security Group abre los puertos <b>22 (SSH)</b> y <b>80 (HTTP)</b>. Copia la <b>IP pública</b>.</p>
+
+      <h3>18.3 · Conectarse e instalar todo</h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal (tu PC)</span> — conectarse</span><button class="copy">copiar</button></div>
+<pre><code>chmod 400 labsuser.pem
+ssh -i labsuser.pem ec2-user@&lt;IP_PUBLICA&gt;</code></pre></figure>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal (servidor)</span> — instalar programas</span><button class="copy">copiar</button></div>
+<pre><code>sudo dnf install -y python3.12 python3.12-pip postgresql16 postgresql16-server nginx git</code></pre></figure>
+
+      <h3>18.4 · Crear la base de datos PostgreSQL</h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal (servidor)</span> — base de datos</span><button class="copy">copiar</button></div>
+<pre><code>sudo postgresql-setup --initdb
+sudo systemctl enable --now postgresql
+
+<span class="cm"># permitir login con contraseña por 127.0.0.1 y reiniciar</span>
+sudo sed -i 's/ident$/scram-sha-256/' /var/lib/pgsql/data/pg_hba.conf
+sudo systemctl restart postgresql
+
+<span class="cm"># crear usuario y base de datos</span>
+sudo -u postgres psql -c "CREATE USER dulce_user WITH PASSWORD 'TuClaveSegura';"
+sudo -u postgres psql -c "CREATE DATABASE dulcearte_db OWNER dulce_user;"</code></pre></figure>
+
+      <h3>18.5 · Traer el proyecto y preparar el <code style="font-size:.72em">.env</code></h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal (servidor)</span> — clonar e instalar</span><button class="copy">copiar</button></div>
+<pre><code>cd ~
+git clone https://github.com/TU_USUARIO/dulce-arte.git
+cd dulce-arte
+python3.12 -m venv env
+source env/bin/activate
+pip install -r requirements.txt
+
+<span class="cm"># crear el .env de produccion (con nano)</span>
+nano .env</code></pre></figure>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>.env</b> <span class="cm">(en el servidor)</span></span><button class="copy">copiar</button></div>
+<pre><code>SECRET_KEY=una-clave-larga-y-aleatoria-de-produccion
+DEBUG=False
+ALLOWED_HOSTS=&lt;IP_PUBLICA&gt;,localhost,127.0.0.1
+CSRF_TRUSTED_ORIGINS=http://&lt;IP_PUBLICA&gt;
+DB_NAME=dulcearte_db
+DB_USER=dulce_user
+DB_PASSWORD=TuClaveSegura
+DB_HOST=localhost
+DB_PORT=5432</code></pre></figure>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal (servidor)</span> — migrar, datos, estáticos, admin</span><button class="copy">copiar</button></div>
+<pre><code>python manage.py migrate
+python manage.py seed_demo
+python manage.py collectstatic --noinput
+python manage.py createsuperuser</code></pre></figure>
+      <div class="why"><span class="lbl">¿Qué cambia respecto a tu PC?</span>
+        <p><b>DEBUG=False</b> (ya es producción, no muestra errores al público), <b>ALLOWED_HOSTS</b> con la IP real, y la base de datos ahora es <b>PostgreSQL</b> en vez de SQLite. El mismo código funciona en ambos gracias al truco del paso 4.3. <code class="inline">collectstatic</code> junta los archivos de estilo del admin para que Nginx los sirva.</p>
+      </div>
+
+      <h3>18.6 · Gunicorn (el motor) como servicio</h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>/etc/systemd/system/gunicorn.service</b></span><button class="copy">copiar</button></div>
+<pre><code>[Unit]
+Description=gunicorn dulce arte
+After=network.target
+
+[Service]
+User=ec2-user
+Group=ec2-user
+WorkingDirectory=/home/ec2-user/dulce-arte
+ExecStart=/home/ec2-user/dulce-arte/env/bin/gunicorn --workers 3 \
+          --bind 127.0.0.1:8000 dulce_arte.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target</code></pre></figure>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal (servidor)</span> — encender gunicorn</span><button class="copy">copiar</button></div>
+<pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now gunicorn</code></pre></figure>
+
+      <h3>18.7 · Nginx (la puerta pública) en el puerto 80</h3>
+      <figure class="code"><div class="code-top"><span class="code-file"><b>/etc/nginx/conf.d/dulce_arte.conf</b></span><button class="copy">copiar</button></div>
+<pre><code>server {
+    listen 80 default_server;
+    server_name &lt;IP_PUBLICA&gt;;
+    client_max_body_size 10M;
+
+    location /static/ { alias /home/ec2-user/dulce-arte/staticfiles/; }
+    location /media/  { alias /home/ec2-user/dulce-arte/media/; }
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre></figure>
+      <figure class="code"><div class="code-top"><span class="code-file"><span class="tag-term">terminal (servidor)</span> — encender nginx</span><button class="copy">copiar</button></div>
+<pre><code>chmod o+x /home/ec2-user          <span class="cm"># que nginx pueda leer los estaticos</span>
+sudo nginx -t                     <span class="cm"># revisa que la config este bien</span>
+sudo systemctl enable --now nginx
+sudo systemctl restart nginx</code></pre></figure>
+      <div class="note"><span class="lbl">Cómo encajan las piezas</span>
+        <p>El visitante entra por el puerto 80 → <b>Nginx</b> recibe. Si pide <code class="inline">/static/</code> lo entrega directo; cualquier otra cosa se la pasa a <b>Gunicorn</b> (puerto 8000), que ejecuta <b>Django</b>, que consulta <b>PostgreSQL</b>. Los tres servicios quedan <code class="inline">enabled</code>: arrancan solos si el servidor se reinicia.</p>
+      </div>
+      <h3>18.8 · ¡Verificar!</h3>
+      <p>Abre en tu navegador <code class="inline">http://&lt;IP_PUBLICA&gt;/</code>. Debe aparecer la pantalla de login de Dulce Arte. Pruébalo también desde el celular con datos móviles para confirmar que es público. Por último, pon la IP en el <code class="inline">README.md</code> y haz <code class="inline">git push</code>.</p>
+      <div class="done-row" data-done="s18"><input type="checkbox"><span>Aplicación pública y funcionando <span class="t">· marcar como hecho</span></span></div>
+    </section>
+
+    <!-- ============ 19. REFERENCIA ============ -->
+    <section class="step" id="s19" data-title="Estructura final y checklist" data-grp="Referencia">
+      <div class="step-head"><span class="badge">19</span><div>
+        <h2>Cómo debe quedar todo</h2>
+        <p class="goal">El mapa completo del proyecto terminado. Cada archivo y qué hace.</p>
+      </div></div>
+      <div class="tree"><span class="d">dulce-arte/</span>
+├── manage.py                 <span class="c"># control remoto del proyecto</span>
+├── requirements.txt          <span class="c"># lista de paquetes</span>
+├── .env                      <span class="c"># secretos (NO se sube)</span>
+├── .gitignore                <span class="c"># qué ignora git</span>
+├── <span class="d">dulce_arte/</span>
+│   ├── settings.py           <span class="c"># configuración general</span>
+│   ├── urls.py               <span class="c"># direcciones principales</span>
+│   └── wsgi.py               <span class="c"># punto de entrada para gunicorn</span>
+├── <span class="d">usuarios/</span>
+│   ├── roles.py              <span class="c"># candado de roles</span>
+│   └── validators.py         <span class="c"># validar imágenes</span>
+├── <span class="d">inventario/</span>
+│   ├── models.py             <span class="c"># Insumo, Producto, receta (BOM)</span>
+│   ├── admin.py              <span class="c"># panel de inventario</span>
+│   ├── views.py  urls.py     <span class="c"># página de inventario</span>
+├── <span class="d">pedidos/</span>
+│   ├── models.py             <span class="c"># Pedido + lógica de descuento</span>
+│   ├── forms.py              <span class="c"># formulario de pedido</span>
+│   ├── views.py  urls.py     <span class="c"># Kanban y alta de pedidos</span>
+│   ├── serializers.py        <span class="c"># traductor de la API</span>
+│   ├── api.py  api_urls.py   <span class="c"># la API del Kanban</span>
+│   ├── admin.py              <span class="c"># panel de pedidos</span>
+│   └── management/commands/seed_demo.py  <span class="c"># datos de ejemplo</span>
+├── <span class="d">despacho/</span>
+│   ├── models.py             <span class="c"># Despacho con firma</span>
+│   ├── forms.py  views.py  urls.py  admin.py
+└── <span class="d">templates/</span>
+    ├── base.html             <span class="c"># esqueleto común</span>
+    ├── login.html
+    ├── <span class="d">pedidos/</span>  (kanban.html, nuevo.html, lista.html)
+    └── <span class="d">despacho/</span> (lista.html, confirmar.html)</div>
+
+      <h3>¿Cumple la rúbrica? Checklist</h3>
+      <table class="map">
+        <tr><th>Criterio</th><th>Dónde se cumple</th></tr>
+        <tr><td><b>1.</b> Base de datos PostgreSQL</td><td>Paso 4.3 (settings) + Paso 18.4 (en AWS)</td></tr>
+        <tr><td><b>2.</b> Django Admin personalizado</td><td>Paso 10 (las 3 apps con filtros y búsqueda)</td></tr>
+        <tr><td><b>3.</b> CRUD y reglas del caso</td><td>Pasos 6–8 (modelos), 12–14 (pedidos, Kanban, BOM, firma)</td></tr>
+        <tr><td><b>4.</b> Seguridad + apoyo de IA</td><td>Paso 11 (roles/sesiones) + archivo <code>prompts_ia.md</code></td></tr>
+        <tr><td><b>5.</b> Despliegue en AWS EC2</td><td>Paso 18 completo (público por IP)</td></tr>
+      </table>
+      <div class="note"><span class="lbl">No olvides el <code style="color:inherit">prompts_ia.md</code></span>
+        <p>La rúbrica pide un archivo <code class="inline">prompts_ia.md</code> en el repositorio donde anotas qué le pediste a la IA (por ejemplo: “genera el modelo de inventario con BOM”, “escribe la config de Nginx”). Es parte del criterio 4. Créalo con tus consultas reales.</p>
+      </div>
+      <div class="done-row" data-done="s19"><input type="checkbox"><span>Todo revisado contra la rúbrica <span class="t">· marcar como hecho</span></span></div>
+
+      <div class="tip" style="margin-top:22px"><span class="lbl">¡Lo lograste!</span><p>Si marcaste los 20 pasos, construiste un backend completo de cero y lo dejaste en internet. La barra de arriba muestra tu avance; se guarda en este navegador aunque cierres la página.</p></div>
+    </section>
+
+    <!-- ANCLA-SECCIONES -->
+  </main>
+</div>
+
+<footer>
+  <div class="bar" style="display:block;max-width:var(--maxw)">
+    <p>Receta del proyecto <b>Dulce Arte</b> — EVA3 Desarrollo Backend. Sigue los pasos en orden; cada uno se apoya en el anterior. Tu progreso se guarda en este navegador.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  // -------- tema claro/oscuro/sistema --------
+  var root=document.documentElement, tBtn=document.getElementById('themeBtn');
+  function readLS(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function writeLS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var tema=readLS('da_tema')||'system';
+  function applyTema(){
+    if(tema==='system'){root.removeAttribute('data-theme');tBtn.textContent='🌗';}
+    else{root.setAttribute('data-theme',tema);tBtn.textContent=tema==='dark'?'🌙':'☀️';}
+  }
+  tBtn.addEventListener('click',function(){
+    tema=tema==='system'?'light':tema==='light'?'dark':'system';
+    writeLS('da_tema',tema);applyTema();
+  });
+  applyTema();
+
+  // -------- botones copiar --------
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('button.copy'); if(!b)return;
+    var code=b.closest('figure.code').querySelector('code');
+    var txt=code.innerText;
+    function done(){b.classList.add('ok');var o=b.textContent;b.textContent='✓ copiado';
+      setTimeout(function(){b.classList.remove('ok');b.textContent=o;},1400);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done,function(){select(code);});
+    }else select(code);
+    function select(el){var r=document.createRange();r.selectNodeContents(el);
+      var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');done();}catch(_){}}
+  });
+
+  // -------- índice (se arma solo desde las secciones) --------
+  var tocList=document.getElementById('tocList'), secs=[].slice.call(document.querySelectorAll('section.step'));
+  var lastGrp=null;
+  secs.forEach(function(s){
+    var grp=s.getAttribute('data-grp');
+    if(grp&&grp!==lastGrp){var li=document.createElement('li');li.className='grp';li.textContent=grp;tocList.appendChild(li);lastGrp=grp;}
+    var n=s.querySelector('.badge').textContent;
+    var li=document.createElement('li');
+    var a=document.createElement('a');a.href='#'+s.id;
+    a.innerHTML='<span class="n">'+n+'</span><span>'+s.getAttribute('data-title')+'</span>';
+    a.dataset.for=s.id;li.appendChild(a);tocList.appendChild(li);
+  });
+  var links={};[].slice.call(tocList.querySelectorAll('a')).forEach(function(a){links[a.dataset.for]=a;});
+
+  // resaltar sección activa al desplazarse
+  var obs=new IntersectionObserver(function(ents){
+    ents.forEach(function(en){ if(en.isIntersecting){
+      for(var k in links)links[k].classList.remove('active');
+      if(links[en.target.id])links[en.target.id].classList.add('active');
+    }});
+  },{rootMargin:'-40% 0px -55% 0px'});
+  secs.forEach(function(s){obs.observe(s);});
+
+  // menú móvil
+  var toc=document.getElementById('toc'), mBtn=document.getElementById('menuBtn');
+  function isMobile(){return window.matchMedia('(max-width:860px)').matches;}
+  function setMobile(){ if(isMobile()){toc.hidden=true;} else {toc.hidden=false;} }
+  setMobile(); window.addEventListener('resize',setMobile);
+  mBtn.addEventListener('click',function(){toc.hidden=!toc.hidden;});
+  tocList.addEventListener('click',function(e){ if(e.target.closest('a')&&isMobile())toc.hidden=true;});
+
+  // -------- progreso (marcar hecho) --------
+  var doneSet={};
+  try{doneSet=JSON.parse(readLS('da_done')||'{}')||{};}catch(e){doneSet={};}
+  function totalSteps(){return document.querySelectorAll('.done-row').length;}
+  function refreshProg(){
+    var rows=[].slice.call(document.querySelectorAll('.done-row'));
+    var n=rows.filter(function(r){return r.classList.contains('checked');}).length;
+    var pct=rows.length?Math.round(n/rows.length*100):0;
+    document.getElementById('prog').style.width=pct+'%';
+    document.getElementById('progNum').textContent=pct+' %';
+  }
+  function bindDone(){
+    [].slice.call(document.querySelectorAll('.done-row')).forEach(function(row){
+      if(row.dataset.bound)return; row.dataset.bound='1';
+      var id=row.getAttribute('data-done'), cb=row.querySelector('input');
+      if(doneSet[id]){cb.checked=true;row.classList.add('checked');}
+      row.addEventListener('click',function(e){ if(e.target!==cb)cb.checked=!cb.checked;
+        if(cb.checked){doneSet[id]=1;row.classList.add('checked');}
+        else{delete doneSet[id];row.classList.remove('checked');}
+        writeLS('da_done',JSON.stringify(doneSet));refreshProg();
+      });
+    });
+  }
+  // expone para re-enganchar tras insertar secciones nuevas
+  window.__daInit=function(){bindDone();refreshProg();};
+  window.__daInit();
+})();
+</script>
+
+</body></html>
