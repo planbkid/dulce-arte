@@ -37,6 +37,21 @@ modelos, Django Admin, lógica de negocio, frontend y despliegue en AWS.
 
 ---
 
+## EVA 4 — Recomendaciones de seguridad de IA contrastadas con documentación oficial
+*(El enunciado exige al menos 2 recomendaciones, contrastadas con documentación técnica y justificadas.)*
+
+### Recomendación 1 — Usar Argon2 para el hashing de contraseñas
+- **Recomendación de la IA:** reemplazar el hasher por defecto por **Argon2** (memory-hard, ganador del Password Hashing Competition 2015) poniéndolo primero en `PASSWORD_HASHERS`.
+- **Contraste con doc oficial:** la documentación de Django (*Password management → Using Argon2 with Django*) confirma que Django soporta `Argon2PasswordHasher` instalando `argon2-cffi` y recomienda ponerlo primero en `PASSWORD_HASHERS`.
+- **Decisión:** **APLICADA**. Instalé `argon2-cffi` y configuré Argon2 como hasher principal; se verificó que las claves quedan como `argon2$argon2id$...` (no en texto plano).
+
+### Recomendación 2 — Cifrado en reposo SSE en S3 y RDS
+- **Recomendación de la IA:** activar cifrado en reposo (SSE-S3/SSE-KMS en el bucket) y crear la instancia RDS con cifrado KMS habilitado desde el inicio.
+- **Contraste con doc oficial:** la documentación de AWS S3 (*Protecting data with server-side encryption*) y de RDS (*Encrypting Amazon RDS resources*) confirma que el cifrado en reposo se configura con SSE/KMS y que en RDS **debe habilitarse al crear la instancia** (una instancia sin cifrar requiere migración vía snapshot cifrado).
+- **Decisión:** **APLICADA**. Bucket S3 con SSE y Block Public Access; RDS creada con *Encryption enabled* desde el primer paso.
+
+---
+
 ### Nota de honestidad académica
 El código fue generado con apoyo de IA (permitido por el enunciado) y posteriormente
 **revisado y comprendido** por el estudiante para la defensa individual.
